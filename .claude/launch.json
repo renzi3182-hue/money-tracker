@@ -1,0 +1,29 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "money-tracker",
+      "runtimeExecutable": ".venv/bin/streamlit",
+      "runtimeArgs": ["run", "src/app.py", "--server.port", "8510", "--server.headless", "true"],
+      "port": 8510
+    },
+    {
+      "name": "money-tracker-web",
+      "runtimeExecutable": ".venv/bin/uvicorn",
+      "runtimeArgs": ["api.index:app", "--port", "8520", "--reload"],
+      "port": 8520
+    },
+    {
+      "name": "money-tracker-web-test",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "DATABASE_URL=sqlite:///data/test.db",
+        "APP_PASSWORD=prova-locale-solo-test",
+        "OWNER_EMAIL=io@prova.test",
+        "SESSION_SECRET=test-secret-locale-solo-per-prova-1234",
+        ".venv/bin/uvicorn", "api.index:app", "--port", "8521"
+      ],
+      "port": 8521
+    }
+  ]
+}

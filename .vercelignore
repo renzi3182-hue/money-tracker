@@ -3,3 +3,4 @@ data/
 .streamlit/secrets.toml
 tests/
 **/__pycache__/
+.venv/

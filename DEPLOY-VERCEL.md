@@ -6,11 +6,10 @@ L'app Streamlit resta accesa finché non hai controllato che questa funzioni. Le
 
 ## 1. Codice su GitHub
 
-Vercel prende il codice dal repo `renzi3182-hue/money-tracker`, lo stesso dell'app Streamlit. Dal monorepo, dopo il commit:
+Vercel prende il codice dal repo `renzi3182-hue/money-tracker`, lo stesso dell'app Streamlit. Da questa cartella, dopo il commit:
 
 ```bash
-git subtree split --prefix=code/money-tracker -b money-tracker-deploy
-git push money-tracker money-tracker-deploy:main
+git push origin main
 ```
 
 L'app Streamlit continua a funzionare: ora le sue dipendenze stanno in `src/requirements.txt`, e Community Cloud cerca quel file prima di quello alla radice.
@@ -68,10 +67,10 @@ Ogni push su `main` del repo `money-tracker` rifà il deploy da solo. Cambiare `
 
 ## In locale
 
-Dal monorepo, senza variabili d'ambiente (SQLite locale in `data/money.db`, nessun login):
+Da questa cartella, senza variabili d'ambiente (SQLite locale in `data/money.db`, nessun login):
 
 ```bash
-.venv/bin/uvicorn api.index:app --app-dir code/money-tracker --port 8520
+.venv/bin/uvicorn api.index:app --port 8520
 ```
 
 Poi apri http://localhost:8520. In Claude è la configurazione `money-tracker-web` di `.claude/launch.json`.

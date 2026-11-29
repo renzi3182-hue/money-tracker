@@ -1,6 +1,6 @@
 """API JSON per la versione web (Vercel). Calcoli in src/stats.py, accesso al DB in src/db.py: qui solo validazione,
 login e trasformazione in JSON. In locale serve anche public/ (su Vercel la serve la CDN):
-    .venv/bin/uvicorn api.index:app --app-dir code/money-tracker --port 8520
+    .venv/bin/uvicorn api.index:app --port 8520
 
 Variabili d'ambiente: DATABASE_URL (Neon), SESSION_SECRET (firma dei cookie, almeno 32 caratteri), OWNER_EMAIL e
 APP_PASSWORD (il proprietario si registra con la vecchia password unica e ritrova i dati con user_id USER_ID, default

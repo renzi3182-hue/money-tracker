@@ -39,7 +39,7 @@ git push money-tracker money-tracker-deploy:main
 
 `subtree split` prende solo la cartella `code/money-tracker` (con la sua storia) e la mette in un branch dove è la radice. `data/` e `secrets.toml` sono in `.gitignore`: nessun dato reale finisce su GitHub.
 
-**Aggiornare l'app in futuro** (dopo un commit su `master` del monorepo): rifai gli ultimi due comandi. Community Cloud fa redeploy da solo a ogni push su `main`.
+**Aggiornare l'app in futuro**: dal 29/11/2026 `money-tracker` è una cartella a sé, già collegata al repo (remote `origin`). Dopo il commit basta `git push origin main`. Community Cloud fa redeploy da solo a ogni push su `main`.
 
 ## 3. App su Community Cloud
 1. Vai su https://share.streamlit.io e accedi con GitHub (lo stesso account `renzi3182-hue` di macro-cycle-tracker).
