@@ -147,6 +147,12 @@ def test_investments_db_roundtrip(tmp_path):
     db.delete_operations(ops["id"].tolist(), url=url)
     ops, ins = db.load_investments(url=url)
     assert ops.empty and ins.empty and len(db.load_investments("altro", url=url)[1]) == 1
+    db.add_operation(TODAY, "VWCE", "acquisto", 1, 100, 0, "ETF", url=url)
+    db.add_operation(TODAY, "BTP", "acquisto", 1, 100, 0, "Titolo di Stato", url=url)
+    db.delete_instruments(["VWCE", "ENI"], url=url)  # ENI è di un altro utente: resta
+    ops, ins = db.load_investments(url=url)
+    assert ops["name"].tolist() == ["BTP"] and ins["name"].tolist() == ["BTP"]
+    assert len(db.load_investments("altro", url=url)[0]) == 1
 
 
 def test_cash_follows_movements_and_trades_after_start():

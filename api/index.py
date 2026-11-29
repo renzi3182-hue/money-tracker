@@ -380,6 +380,15 @@ def delete_operations(body, user):
 
 
 @api
+def delete_instruments(body, user):
+    names = body.get("names")
+    if not isinstance(names, list) or not names or not all(isinstance(n, str) and 0 < len(n) <= 60 for n in names):
+        raise Invalid("Nessuno strumento selezionato.")
+    db.delete_instruments(names, user_id=user)
+    return {"ok": True}
+
+
+@api
 def update_instruments(body, user):
     rows = body.get("rows")
     if not isinstance(rows, list) or not rows:
@@ -453,6 +462,7 @@ routes = [
     Route("/api/operations", add_operation, methods=["POST"]),
     Route("/api/operations", delete_operations, methods=["DELETE"]),
     Route("/api/instruments", update_instruments, methods=["PATCH"]),
+    Route("/api/instruments", delete_instruments, methods=["DELETE"]),
     Route("/api/rebalance", rebalance, methods=["POST"]),
     Route("/api/fire", fire, methods=["POST"]), Route("/api/interest", interest, methods=["POST"]),
 ]

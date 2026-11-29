@@ -143,6 +143,13 @@ def delete_operations(ids: list[int], user_id: str = "me", url: str | None = Non
         con.execute(instruments.delete().where(instruments.c.user_id == user_id, instruments.c.name.not_in(used)))
 
 
+def delete_instruments(names: list[str], user_id: str = "me", url: str | None = None) -> None:
+    """Cancella gli strumenti con tutte le loro operazioni."""
+    with _engine(url).begin() as con:
+        con.execute(operations.delete().where(operations.c.user_id == user_id, operations.c.name.in_(names)))
+        con.execute(instruments.delete().where(instruments.c.user_id == user_id, instruments.c.name.in_(names)))
+
+
 def update_instruments(rows: pd.DataFrame, user_id: str = "me", url: str | None = None) -> None:
     """rows: colonna name più le colonne da aggiornare (price e/o target)."""
     cols = [c for c in rows.columns if c in ("price", "target")]

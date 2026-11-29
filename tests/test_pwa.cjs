@@ -46,8 +46,10 @@ test('snapshot: storage negato non blocca l’app', () => {
 test('service worker: cache solo pubblica, API e scritture escluse', async () => {
   const handlers = {}, cached = [];
   let activated = false;
-  const ctx = {URL, self: {location: {origin: 'https://app.test'}, skipWaiting() { activated = true; }, clients: {claim() {}}, addEventListener: (name, cb) => handlers[name] = cb},
-    caches: {open: async () => ({addAll: files => cached.push(...files), match: async () => 'cached-shell'})}};
+  // Request finta: basta l'url e l'opzione cache, che deve scavalcare la cache HTTP del browser
+  const Request = function (url, init) { this.url = url; this.cache = init?.cache; };
+  const ctx = {URL, Request, self: {location: {origin: 'https://app.test'}, skipWaiting() { activated = true; }, clients: {claim() {}}, addEventListener: (name, cb) => handlers[name] = cb},
+    caches: {open: async () => ({addAll: reqs => cached.push(...reqs.map(r => { assert.equal(r.cache, 'reload'); return r.url; })), match: async () => 'cached-shell'})}};
   vm.runInNewContext(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), ctx);
   await new Promise((resolve, reject) => handlers.install({waitUntil: p => p.then(resolve, reject)}));
   assert(activated, 'il nuovo worker sostituisce il vecchio senza attendere tutte le finestre');

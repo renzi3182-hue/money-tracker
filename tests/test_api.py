@@ -126,6 +126,10 @@ def test_investments_flow(client):
     rows = client.post("/api/interest", json={"principal": 1000, "monthly": 0, "rate": 10, "inflation": 0, "years": 2,
                                              "tax": 0, "compounding": "Annuale"}).json()["rows"]
     assert round(rows[-1]["Composto"], 2) == 1210
+    assert client.request("DELETE", "/api/instruments", json={"names": []}).status_code == 400
+    assert client.request("DELETE", "/api/instruments", json={"names": ["VWCE"]}).status_code == 200
+    inv = client.get("/api/investments").json()
+    assert inv["operations"] == [] and inv["instruments"] == [] and inv["positions"] == []
 
 
 def test_dashboard_bootstrap_auth_state(client):

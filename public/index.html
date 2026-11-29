@@ -167,7 +167,7 @@ table { border-collapse: collapse; width: 100%; font-size: 14px; }
 th, td { padding: 9px 12px; text-align: right; border-top: 1px solid var(--line); white-space: nowrap; }
 th { color: var(--muted); font-weight: 500; font-size: 13px; border-top: 0; }
 th:first-child, td:first-child { text-align: left; }
-td input { width: 110px; padding: 6px 8px; text-align: right; font-family: "DM Mono", monospace; }
+td input[type=number] { width: 110px; padding: 6px 8px; text-align: right; font-family: "DM Mono", monospace; }
 details summary { cursor: pointer; color: var(--muted); margin: 12px 0; }
 
 .fab { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
@@ -673,15 +673,15 @@ function portfolioTab(body) {
       ${metric("Guadagno non realizzato", euro(g), cost ? `${g >= 0 ? "+" : ""}${pct((g / cost * 100).toFixed(1))}%` : "", g >= 0 ? "good" : "bad")}</div>
     <div class="actions"><button class="primary" data-add>＋ Aggiungi operazione</button></div>
     ${pos.length ? `<h3>Posizioni <small>· aggiorna a mano il prezzo attuale (lo trovi sul sito del tuo broker)</small></h3>
-    <div class="table"><table><tr><th>Strumento</th><th>Tipo</th><th>Quote</th><th>Prezzo medio €</th><th>Prezzo attuale €</th><th>Valore €</th><th>Guadagno €</th><th>%</th></tr>
-      ${pos.map(p => `<tr><td>${esc(p.name)}</td><td>${esc(p.kind)}</td><td class="num">${p.quantity.toLocaleString("it-IT")}</td>
+    <div class="table"><table><tr><th></th><th>Strumento</th><th>Tipo</th><th>Quote</th><th>Prezzo medio €</th><th>Prezzo attuale €</th><th>Valore €</th><th>Guadagno €</th><th>%</th></tr>
+      ${pos.map(p => `<tr><td><input type="checkbox" data-inst value="${esc(p.name)}" aria-label="Seleziona ${esc(p.name)}"></td><td>${esc(p.name)}</td><td>${esc(p.kind)}</td><td class="num">${p.quantity.toLocaleString("it-IT")}</td>
         <td class="num">${num(p.avg_price)}</td><td><input type="number" step="any" min="0" data-name="${esc(p.name)}" value="${p.price}" data-old="${p.price}"></td>
         <td class="num">${num(p.value)}</td><td class="num ${p.gain >= 0 ? "good" : "bad"}">${p.gain >= 0 ? "+" : ""}${num(p.gain)}</td>
         <td class="num ${p.gain >= 0 ? "good" : "bad"}">${p.gain_pct >= 0 ? "+" : ""}${num(p.gain_pct, 1)}</td></tr>`).join("")}</table></div>
-    <div class="actions"><button data-save disabled>Salva prezzi</button></div>` : ""}
+    <div class="actions"><button data-save disabled>Salva prezzi</button><button type="button" data-del-inst disabled>Elimina 0 strumenti</button></div>` : ""}
     <h3>Operazioni</h3><div data-ops></div>`;
   $("[data-add]", body).onclick = openOperation;
-  if (pos.length) saveInputs(body, "price", "Salva prezzi");
+  if (pos.length) { saveInputs(body, "price", "Salva prezzi"); deleteInstruments(body); }
 
   const ops = $("[data-ops]", body);
   if (!INV.operations.length) { ops.innerHTML = `<div class="small muted">Nessuna operazione. Aggiungi il tuo primo acquisto.</div>`; return; }
@@ -690,6 +690,23 @@ function portfolioTab(body) {
       <span class="amt">${euro(o.quantity * o.price)}</span></label>`).join("")}</div>
     <div class="actions"><button type="button" data-del disabled>Elimina 0 selezionate</button></div>`;
   deleteButton(ops, "/api/operations", "operazioni eliminate");
+}
+
+// Elimina gli strumenti spuntati nella tabella Posizioni, con tutte le loro operazioni
+function deleteInstruments(body) {
+  const btn = $("[data-del-inst]", body);
+  const checked = () => [...body.querySelectorAll("input[data-inst]:checked")].map(c => c.value);
+  body.addEventListener("change", e => {
+    if (!e.target.matches("input[data-inst]")) return;
+    const n = checked().length; btn.disabled = !n; btn.textContent = `Elimina ${n} strument${n === 1 ? "o" : "i"}`;
+  });
+  btn.onclick = async () => {
+    const names = checked();
+    if (!confirm(`Eliminare ${names.join(", ")} con tutte le operazioni (acquisti e vendite)? Cambiano anche lo zainetto fiscale e la liquidità. Non si può annullare.`)) return;
+    btn.disabled = true;
+    try { await call("/api/instruments", "DELETE", {names}); toast(`${names.length} strument${names.length === 1 ? "o eliminato" : "i eliminati"}`); INV = null; await load(); }
+    catch (e) { if (e.message !== "login") toast(e.message); btn.disabled = false; }
+  };
 }
 
 // Input numerici in tabella con bottone Salva: invia solo le righe cambiate
